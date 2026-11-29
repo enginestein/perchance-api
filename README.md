@@ -29,7 +29,7 @@ Chrome is the reliable path. Its window can be kept off-screen.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install perchance-character-chat-api
+pip install perchance-chat-api
 playwright install chromium   # optional fallback if Chrome is unavailable
 ```
 

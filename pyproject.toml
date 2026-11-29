@@ -1,5 +1,5 @@
 [project]
-name = "perchance-character-chat-api"
+name = "perchance-chat-api"
 version = "0.1.1"
 description = "Local REST API for Perchance-style character chat"
 readme = "README.md"
