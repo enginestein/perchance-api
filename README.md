@@ -201,6 +201,7 @@ All settings are read from `.env` with the `ACC_` prefix. See [`.env.example`](.
 | `ACC_DB_PATH` | `./data/perchance-chat.db` | SQLite database location |
 | `ACC_API_KEY` | empty | Optional Bearer token |
 | `ACC_HEADLESS` | `false` | Headless Chrome is often blocked by Cloudflare |
+| `ACC_BROWSER_OFFSCREEN` | `false` | Keep Chrome headful but move its window off-screen |
 | `ACC_CHROME_CHANNEL` | `chrome` | Chrome channel; clear it to use Playwright Chromium |
 | `ACC_CHROME_CDP_URL` | empty | Attach to an existing Chrome via CDP (for example `http://127.0.0.1:9222`) |
 | `ACC_VERIFY_TIMEOUT_SECONDS` | `60` | Turnstile wait time |
@@ -265,6 +266,26 @@ Important limitations:
 - Image generation through Perchance is best-effort because of their ad-access/one-time setup.
 - Attach-to-browser shares your profile, but the server still automates its own tab; it does
   not expose Perchance's full website UI or your existing chat history in a supported way.
+
+## Running without a visible window
+
+Cloudflare blocks normal headless Chrome here, so the browser still needs to run headful.
+You can keep its window out of sight:
+
+```env
+ACC_HEADLESS=false
+ACC_BROWSER_OFFSCREEN=true
+```
+
+This launches Chrome at an off-screen position. It works with the same verification path as a
+visible window. If you attach with `ACC_CHROME_CDP_URL`, use your existing browser and its window
+settings instead.
+
+On a server without a desktop, Xvfb is another option:
+
+```bash
+xvfb-run -a uvicorn app.main:app --host 127.0.0.1 --port 8080
+```
 
 ## Troubleshooting
 

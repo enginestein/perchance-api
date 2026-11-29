@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     api_key: str = ""
 
     headless: bool = False
+    browser_offscreen: bool = False
     chrome_channel: str = "chrome"
     chrome_cdp_url: str = ""
     verify_timeout_seconds: int = 60

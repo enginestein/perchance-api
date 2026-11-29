@@ -49,9 +49,12 @@ async def open_browser_session(settings: Settings) -> BrowserSession:
                 )
                 owns_context = True
         else:
+            args = ["--disable-blink-features=AutomationControlled"]
+            if settings.browser_offscreen:
+                args += ["--window-position=-32000,-32000", "--window-size=800,600"]
             launch: dict[str, Any] = {
                 "headless": settings.headless,
-                "args": ["--disable-blink-features=AutomationControlled"],
+                "args": args,
             }
             if settings.chrome_channel:
                 launch["channel"] = settings.chrome_channel
