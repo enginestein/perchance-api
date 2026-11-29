@@ -1,4 +1,4 @@
-from app.prompt import DEFAULT_MAX_PROMPT_CHARS, build_prompt, middle_out_text
+from perchance_chat_api.prompt import DEFAULT_MAX_PROMPT_CHARS, build_prompt, middle_out_text
 
 
 def test_build_prompt_contains_perchance_scaffolding():

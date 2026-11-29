@@ -1,4 +1,4 @@
-from app.utils import keyword_hit, parse_generate_stream, parse_generated_messages
+from perchance_chat_api.utils import keyword_hit, parse_generate_stream, parse_generated_messages
 
 
 def test_parse_generate_stream():

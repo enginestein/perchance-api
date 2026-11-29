@@ -1,13 +1,13 @@
 # Perchance Character Chat API
 
-An unofficial, local FastAPI server for Perchance-style AI character chat: define characters,
-build multi-character conversations, keep lorebook/memory state, generate assistant replies,
-and generate images into chats.
+A local FastAPI server for Perchance-style character chat: define characters, build
+multi-character conversations, keep lorebook/memory state, generate replies, and attach
+generated images to chats.
 
-> This project is not affiliated with Perchance. It drives Perchance's public web endpoints
-> through a real browser because direct HTTP requests are blocked by Cloudflare. Those
-> endpoints and their prompt format can change without notice; respect Perchance's terms and
-> avoid heavy automated traffic.
+> This project is not affiliated with Perchance. It drives the web endpoints used by
+> Perchance's own pages through a browser because direct HTTP requests are blocked by
+> Cloudflare. Those endpoints and their prompt format can change without notice; respect
+> Perchance's terms and avoid heavy automated traffic.
 
 ## Features
 
@@ -23,29 +23,39 @@ and generate images into chats.
 
 ## Install
 
-Python 3.10+ is required. A visible Chrome installation is strongly recommended because
-Perchance uses Cloudflare Turnstile verification.
+Python 3.10+ and Chrome are required. Perchance uses Cloudflare Turnstile, so headful
+Chrome is the reliable path. Its window can be kept off-screen.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install perchance-character-chat-api
 playwright install chromium   # optional fallback if Chrome is unavailable
-cp .env.example .env
 ```
 
-Edit `.env` if needed, then start the server:
+Settings come from environment variables or a `.env` file in the current directory.
+See [Configuration](#configuration) for the full list. Start the server:
 
 ```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+perchance-chat-api
+```
+
+To work from a source checkout:
+
+```bash
+git clone https://github.com/enginestein/perchance-api.git
+cd perchance-api
+pip install -e ".[dev]"
+cp .env.example .env
+uvicorn perchance_chat_api.main:app --host 127.0.0.1 --port 8000
 ```
 
 Interactive docs: <http://127.0.0.1:8000/docs>  
 OpenAPI JSON: <http://127.0.0.1:8000/openapi.json>
 
-The first `/v1/chats/{id}/generate` call starts Chrome and may open a visible window.
-Move the mouse over it if Turnstile asks for interaction. Verification usually completes
-automatically. The browser session stays warm between requests.
+The first `/v1/chats/{id}/generate` call starts Chrome. Set `ACC_BROWSER_OFFSCREEN=true`
+to place its window off-screen. If Turnstile asks for interaction, move the mouse over
+the window. The browser session stays warm between requests.
 
 If `ACC_API_KEY` is set, send `Authorization: Bearer <key>` with every request.
 
@@ -89,29 +99,22 @@ curl -s -X POST "http://127.0.0.1:8000/v1/chats/$CHAT/generate" \
 See [`examples/curl.sh`](examples/curl.sh) for a complete scripted walkthrough. It auto-detects
 a server on ports 8000, 8080, or 3000; override with `BASE=http://127.0.0.1:PORT bash examples/curl.sh`.
 
-## Terminal chat sample
+## Terminal chat client
 
-[`examples/assistant_chat.py`](examples/assistant_chat.py) is a terminal client for a character
-named **assistant**. It reuses the same character and chat between runs, streams replies,
-and keeps memory in the API.
-
-Install the optional client dependencies:
+`assistant-chat` is a terminal client for a character named **assistant**. It reuses the
+same character and chat between runs, streams replies, and keeps memory in the API.
 
 ```bash
-pip install -e ".[client]"
-```
-
-Run it:
-
-```bash
-python3 examples/assistant_chat.py
+assistant-chat
 ```
 
 It checks ports 8080, 8000, and 3000. To choose one:
 
 ```bash
-ASSISTANT_API_BASE=http://127.0.0.1:8080 python3 examples/assistant_chat.py
+ASSISTANT_API_BASE=http://127.0.0.1:8080 assistant-chat
 ```
+
+From a source checkout, `python3 examples/assistant_chat.py` runs the same client.
 
 Character and chat IDs are stored in `~/.assistant_chat.json`. Use `--state PATH` for another
 session.
@@ -134,9 +137,9 @@ Commands:
 One-shot flags:
 
 ```bash
-python3 examples/assistant_chat.py --remember "I prefer tea over coffee."
-python3 examples/assistant_chat.py --show-memory
-python3 examples/assistant_chat.py --once "What do I prefer to drink?"
+assistant-chat --remember "I prefer tea over coffee."
+assistant-chat --show-memory
+assistant-chat --once "What do I prefer to drink?"
 ```
 
 ## Endpoints
@@ -250,16 +253,16 @@ same origin so your identity carries over.
 Restart the API after changing this setting. `GET /v1/health` reports
 `"backend": {"mode": "attached"}` when CDP mode is active.
 
-## What this is and isn't
+## Scope
 
-Good for building custom assistants/catbots:
+Included:
 
 - per-character instruction, reminder, greeting, strict rules, and description
 - lorebook and persistent summary memory
 - multi-character group chats
 - streaming replies for chat UIs
 
-Important limitations:
+Limits:
 
 - This is an unofficial wrapper around Perchance's web endpoints, not a supported public API.
 - Cloudflare/Turnstile, Perchance rate limits, and prompt-format changes can break it.
@@ -284,15 +287,15 @@ settings instead.
 On a server without a desktop, Xvfb is another option:
 
 ```bash
-xvfb-run -a uvicorn app.main:app --host 127.0.0.1 --port 8080
+xvfb-run -a perchance-chat-api
 ```
 
 ## Troubleshooting
 
 - **Cloudflare block / verification timeout:** keep `ACC_HEADLESS=false`, use a real Chrome
   window, and move the mouse when asked. Do not hammer the endpoint; Perchance rate-limits.
-- **`client_update_required`:** the live client changed. Update `app/perchance.py` to match
-  the current `/api/generate` query and body fields.
+- **`client_update_required`:** the live client changed. Update
+  `perchance_chat_api/perchance.py` to match the current `/api/generate` query and body fields.
 - **`invalid_key`:** the backend automatically clears the key and retries verification.
 - **Image generation stuck at "One-time setup":** Perchance currently gates this behind an
   ad-access code and a one-time setup step that may not complete in an automated fresh profile.
@@ -308,7 +311,17 @@ python3 -m pytest -q
 
 ## Notes on compatibility
 
-The prompt template and stream format intentionally mirror Perchance's public character-chat
-client so existing character prompts behave similarly. This is a best-effort reimplementation,
+The prompt template and stream format deliberately mirror Perchance's character-chat client
+so existing character prompts behave similarly. This is a best-effort reimplementation,
 not a guaranteed API contract. Because generation runs in Chrome, each server instance
 serializes requests through a lock to avoid Perchance's `network_busy` errors.
+
+## Build and publish
+
+Bump the version in `pyproject.toml` and `perchance_chat_api/__init__.py`, then:
+
+```bash
+python3 -m build
+python3 -m twine check dist/*
+python3 -m twine upload dist/*
+```

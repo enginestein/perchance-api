@@ -1,8 +1,23 @@
 [project]
 name = "perchance-character-chat-api"
-version = "0.1.0"
-description = "Unofficial local REST API for Perchance-style AI character chat"
+version = "0.1.1"
+description = "Local REST API for Perchance-style character chat"
+readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Enginestein" }]
+keywords = ["perchance", "character-chat", "fastapi", "local-api"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     "fastapi>=0.110,<1",
     "uvicorn[standard]>=0.27",
@@ -11,15 +26,25 @@ dependencies = [
     "pydantic-settings>=2.2",
     "aiosqlite>=0.20",
     "playwright>=1.44",
+    "rich>=13",
+    "prompt-toolkit>=3",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
-client = ["rich>=13", "prompt-toolkit>=3"]
+
+[project.scripts]
+perchance-chat-api = "perchance_chat_api.cli:main"
+assistant-chat = "perchance_chat_api.terminal:main"
+
+[project.urls]
+Homepage = "https://github.com/enginestein/perchance-api"
+Source = "https://github.com/enginestein/perchance-api"
+Issues = "https://github.com/enginestein/perchance-api/issues"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["app"]
+packages = ["perchance_chat_api"]
